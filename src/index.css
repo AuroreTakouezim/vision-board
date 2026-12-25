@@ -1,0 +1,32 @@
+@import "tailwindcss";
+
+/* Nos couleurs et polices : utilisables comme bg-poudre, text-prune, font-titre */
+@theme {
+  --color-poudre: #f8e4e6;
+  --color-nacre: #fff8f6;
+  --color-prune: #3b0f2b;
+  --color-or: #b8924a;
+  --font-titre: "Cormorant Garamond", Georgia, serif;
+  --font-texte: "Mulish", sans-serif;
+}
+
+body { @apply min-h-dvh bg-poudre font-texte text-prune; }
+
+/* Animations */
+@keyframes pop { 50% { transform: scale(1.35); } }
+@keyframes entree { from { opacity: 0; transform: translateY(12px); } }
+@keyframes chute { from { transform: translateY(-10vh); } to { transform: translateY(110vh) rotate(360deg); } }
+input[type="checkbox"]:checked { animation: pop 0.4s; }
+.perle { animation: pop 0.6s both; }
+.entree { animation: entree 0.5s ease-out; }
+.pluie { position: absolute; top: 0; color: var(--color-or); font-size: 1.5rem; animation: chute 2.5s linear infinite; }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } .pluie { display: none; } }
+
+/* Effets au toucher */
+button, label { -webkit-tap-highlight-color: transparent; }
+button:not(:disabled):active { scale: 0.92; }
+button { transition: scale 0.15s, background-color 0.3s, color 0.3s; cursor: pointer; }
+@keyframes eclat { to { transform: translate(var(--x), var(--y)) scale(0.2); opacity: 0; } }
+.eclat { position: fixed; z-index: 60; pointer-events: none; color: var(--color-or); animation: eclat 0.65s ease-out forwards; }
+@keyframes defile { to { transform: translateX(-50%); } }
+.defile { display: flex; width: max-content; animation: defile 30s linear infinite; }

@@ -1,0 +1,13 @@
+node_modules
+dist
+*.local
+.env
+# jamais de sauvegardes ni de photos dans Git
+*.json
+!package.json
+!package-lock.json
+*.jpg
+*.jpeg
+*.png
+*.webp
+ancien*
