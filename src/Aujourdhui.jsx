@@ -88,6 +88,21 @@ function Jour({ d, jour, auj, faire }) {
   }, [d, jour, auj])
 
   const table = () => supabase.from('taches')
+  const [alerte, setAlerte] = useState('')
+  const habitudes = d.habitudes.filter((h) => prevue(h, jour))
+  const priorites = [...d.taches, ...habitudes].filter((x) => x.indispensable)
+  const estFaite = (h) => d.coches.some((c) => c.habitude_id === h.id)
+  const faites = priorites.filter((x) => ('jour' in x ? x.faite_le : estFaite(x))).length
+
+  // L'étoile : 3 priorités maximum par jour
+  const etoile = (x, nomTable) => (
+    <button aria-pressed={x.indispensable} aria-label={`Indispensable : ${x.titre}`} className="size-10 shrink-0 text-2xl text-or"
+      onClick={() => {
+        if (!x.indispensable && priorites.length >= 3) return setAlerte('3 indispensables maximum : retire d’abord une étoile.')
+        setAlerte('')
+        faire(supabase.from(nomTable).update({ indispensable: !x.indispensable }).eq('id', x.id))
+      }}>{x.indispensable ? '★' : '☆'}</button>
+  )
   const reporter = (t, vers) => faire(table().update({ jour: vers, nb_reports: t.nb_reports + 1 }).eq('id', t.id))
   const energie = d.energie[0]?.energie
   const long = (j) => dire(j, { weekday: 'long', day: 'numeric', month: 'long' })
@@ -98,6 +113,7 @@ function Jour({ d, jour, auj, faire }) {
         <input type="checkbox" checked={!!t.faite_le} aria-label={`Fait : ${t.titre}`} className="size-6 shrink-0 accent-prune"
           onChange={() => faire(table().update({ faite_le: t.faite_le ? null : auj }).eq('id', t.id))} />
         <Texte valeur={t.titre} nom="Tâche" enregistrer={(titre) => faire(table().update({ titre }).eq('id', t.id))} />
+        {!ancienne && etoile(t, 'taches')}
       </div>
       <div className="flex flex-wrap items-center gap-3 pl-9 text-sm">
         {ancienne && <span>prévue le {dire(t.jour, { day: 'numeric', month: 'short' })}</span>}
@@ -109,12 +125,39 @@ function Jour({ d, jour, auj, faire }) {
     </div>
   )
 
+  const ligneHabitude = (h) => {
+    const faite = estFaite(h)
+    return (
+      <div key={h.id} className="flex items-center gap-2 py-1">
+        <label className="flex flex-1 items-center gap-3 py-2">
+          <input type="checkbox" checked={faite} disabled={jour > auj} className="size-6 shrink-0 accent-prune"
+            onChange={() => faire(faite
+              ? supabase.from('coches').delete().eq('habitude_id', h.id).eq('jour', jour)
+              : supabase.from('coches').insert({ habitude_id: h.id, jour }))} />
+          <span className={faite ? 'line-through opacity-60' : ''}>{h.titre}
+            <span className="block text-xs opacity-70">{h.objectifs.titre}</span></span>
+        </label>
+        {etoile(h, 'habitudes')}
+      </div>
+    )
+  }
+
   return (
     <>
+      <section className="rounded-t-[4rem] rounded-b-3xl border border-or bg-poudre p-4">
+        <h3 className="text-center font-titre text-3xl italic">Mes indispensables</h3>
+        <p className="text-center text-sm" role="status">
+          {priorites.length === 0 ? 'Touche une ☆ pour choisir jusqu’à 3 priorités.'
+            : faites === priorites.length ? '✦ Tout est fait ✦' : `${faites} sur ${priorites.length}`}
+        </p>
+        {alerte && <p role="alert" className="text-center text-sm font-bold">{alerte}</p>}
+        {d.taches.filter((t) => t.indispensable).map((t) => ligne(t))}
+        {habitudes.filter((h) => h.indispensable).map(ligneHabitude)}
+      </section>
       {retard.length > 0 && <section><h3 className="font-titre text-2xl">En attente</h3>{retard.map((t) => ligne(t, true))}</section>}
       <section>
         <h3 className="font-titre text-2xl">Tâches</h3>
-        {d.taches.map((t) => ligne(t))}
+        {d.taches.filter((t) => !t.indispensable).map((t) => ligne(t))}
         <Ajout texte="Nouvelle tâche" action={(titre) => faire(table().insert({ titre, jour, position: d.taches.length }))} />
       </section>
       {d.echeances.length > 0 && (
@@ -124,19 +167,7 @@ function Jour({ d, jour, auj, faire }) {
       )}
       <section>
         <h3 className="font-titre text-2xl">Habitudes</h3>
-        {d.habitudes.filter((h) => prevue(h, jour)).map((h) => {
-          const faite = d.coches.some((c) => c.habitude_id === h.id)
-          return (
-            <label key={h.id} className="flex items-center gap-3 py-2">
-              <input type="checkbox" checked={faite} disabled={jour > auj} className="size-6 shrink-0 accent-prune"
-                onChange={() => faire(faite
-                  ? supabase.from('coches').delete().eq('habitude_id', h.id).eq('jour', jour)
-                  : supabase.from('coches').insert({ habitude_id: h.id, jour }))} />
-              <span className={faite ? 'line-through opacity-60' : ''}>{h.titre}</span>
-              <span className="ml-auto text-xs">{h.objectifs.titre}</span>
-            </label>
-          )
-        })}
+        {habitudes.filter((h) => !h.indispensable).map(ligneHabitude)}
       </section>
       <section>
         <h3 className="font-titre text-2xl">Énergie</h3>
