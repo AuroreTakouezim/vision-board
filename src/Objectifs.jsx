@@ -27,11 +27,14 @@ export default function Objectifs({ initial = null }) {
 
   async function charger() {
     const { data, error } = await supabase.from('objectifs')
-      .select('*, etapes(*), habitudes(*), photos(chemin, position)').order('position')
+      .select('*, etapes(*), habitudes(*), photos(id, chemin, position)').order('position')
     if (error) return setMessage(error.message)
     const chemins = data.flatMap((o) => o.photos.map((p) => p.chemin))
     const url = await liensPhotos(chemins)
-    setListe(data.map((o) => ({ ...o, images: o.photos.sort((a, b) => a.position - b.position).map((p) => url[p.chemin]).filter(Boolean) })))
+    setListe(data.map((o) => {
+      const photos = o.photos.sort((a, b) => a.position - b.position).map((p) => ({ ...p, url: url[p.chemin] }))
+      return { ...o, photos, images: photos.map((p) => p.url).filter(Boolean) }
+    }))
   }
 
   useEffect(() => { charger() }, [])

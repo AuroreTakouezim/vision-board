@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import ChoixJours from './ChoixJours.jsx'
+import Photos from './Photos.jsx'
 import Celebration from './Celebration.jsx'
 import { supabase } from './supabase.js'
 import { ok, aujourdhui } from './outils.js'
@@ -54,6 +55,7 @@ export default function Objectif({ objectif: o, faire, retour }) {
       <div className={disposition}>
         {o.images.map((src) => <img key={src} src={src} alt="" className={`object-cover ${forme}`} />)}
       </div>
+      <Photos objectif={o} faire={faire} />
       <Texte valeur={o.titre} nom="Titre de l’objectif" enregistrer={(titre) => modifier('objectifs', o.id, { titre })}
         className="w-full bg-transparent text-center font-titre text-4xl italic" />
       <Texte valeur={o.sous_titre} nom="Sous-titre" enregistrer={(sous_titre) => modifier('objectifs', o.id, { sous_titre })}
