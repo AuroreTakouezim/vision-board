@@ -59,7 +59,7 @@ export default function Objectifs({ initial = null }) {
     return (
       <div className="mt-6">
         {message && <p role="alert">{message}</p>}
-        <Objectif key={choisi.id} objectif={choisi} faire={faire} retour={() => setOuvert(null)} />
+        <Objectif key={choisi.id} objectif={choisi} autres={liste.filter((o) => o.id !== choisi.id)} faire={faire} retour={() => setOuvert(null)} />
       </div>
     )
 
@@ -76,16 +76,25 @@ export default function Objectifs({ initial = null }) {
           <input type="file" accept=".html" className="sr-only" onChange={choisir} />
         </label>
       )}
-      {liste?.map((o) => (
-        <section key={o.id} className="border-t border-or pt-4">
-          <h2 className="font-titre text-3xl italic">{o.titre}</h2>
-          <p className="text-sm">{o.etapes.length} étapes · {o.habitudes.length} habitudes</p>
-          <div className="mt-3 flex justify-center gap-2 overflow-x-auto">
-            {o.images.map((src) => <img key={src} src={src} alt="" className="h-28 w-20 rounded-t-full object-cover" />)}
-          </div>
-          <button onClick={() => setOuvert(o.id)} className="mt-2 rounded-full border border-or px-6 py-2">Ouvrir</button>
-        </section>
-      ))}
+      <div className="grid gap-4 text-left sm:grid-cols-2 lg:grid-cols-3">
+        {liste?.map((o) => {
+          const faites = o.etapes.filter((e) => e.faite_le).length
+          const p = o.etapes.length ? Math.round((100 * faites) / o.etapes.length) : 0
+          const prochaine = [...o.etapes].sort((a, b) => a.position - b.position).find((e) => !e.faite_le)
+          return (
+            <button key={o.id} onClick={() => setOuvert(o.id)} className="overflow-hidden rounded-3xl border border-or bg-white text-left">
+              {o.images[0] && <img src={o.images[0]} alt="" className="h-44 w-full object-cover" />}
+              <span className="block space-y-2 p-4">
+                <span className="block font-titre text-3xl italic">{o.titre}</span>
+                <span className="block text-sm opacity-70">{o.sous_titre}</span>
+                <span className="block h-2 rounded-full bg-poudre"><span className="block h-2 rounded-full bg-or" style={{ width: p + '%' }} /></span>
+                <span className="block text-sm">{p} % · {faites}/{o.etapes.length} étapes · {o.habitudes.length} habitudes</span>
+                {prochaine && <span className="block text-sm"><b>Prochaine :</b> {prochaine.titre}</span>}
+              </span>
+            </button>
+          )
+        })}
+      </div>
       {liste && <Ajout texte="Nouvel objectif" action={creer} />}
     </div>
   )

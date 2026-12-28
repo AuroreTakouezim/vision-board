@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { prevue } from './jours.js'
+import Focus from './Focus.jsx'
 import { supabase } from './supabase.js'
 import { ok } from './outils.js'
 import { dire, plusJours, plusMois, periode, joursEntre, useAujourdhui } from './dates.js'
@@ -154,6 +155,7 @@ function Jour({ d, jour, auj, faire }) {
         {d.taches.filter((t) => t.indispensable).map((t) => ligne(t))}
         {habitudes.filter((h) => h.indispensable).map(ligneHabitude)}
       </section>
+      {jour === auj && <Focus />}
       {retard.length > 0 && <section><h3 className="font-titre text-2xl">En attente</h3>{retard.map((t) => ligne(t, true))}</section>}
       <section>
         <h3 className="font-titre text-2xl">Tâches</h3>

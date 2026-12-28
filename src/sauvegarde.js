@@ -4,7 +4,9 @@ import { ok, aujourdhui } from './outils.js'
 // L'ordre compte : les objectifs avant leurs étapes, etc.
 const tables = { reglages: ['id'], objectifs: ['id'], etapes: ['id'], habitudes: ['id'],
   coches: ['habitude_id', 'jour'], taches: ['id'], journees: ['jour'], bilans: ['mois'], photos: ['id'],
-  recettes: ['id'], menus: ['jour'], courses: ['id'] }
+  recettes: ['id'], menus: ['jour'], courses: ['id'],
+  enveloppes: ['id'], allocations: ['mois', 'enveloppe_id'], depenses: ['id'], revenus: ['mois'], epargnes: ['mois'],
+  focus: ['id'] }
 
 export async function exporter() {
   const copie = {}
