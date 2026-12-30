@@ -11,3 +11,5 @@ dist
 *.png
 *.webp
 ancien*
+# exception : les icônes de l'application
+!public/*.png
